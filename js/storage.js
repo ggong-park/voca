@@ -24,6 +24,9 @@
  *     quizDirection:    'en2ko' | 'ko2en'   퀴즈 방향
  *     quizType:         'choice' | 'self'   문제 방식 (5지선다 / 자기 채점)
  *     showMnemonic:     boolean             정답 확인 시 암기 팁·어원을 펼쳐 둘지 여부
+ *     quizOrder:        'random' | 'priority'  오늘의 학습 출제 순서
+ *                                           random: 새 단어를 범위 안에서 무작위로 고르고 문제 순서도 섞음 (기본)
+ *                                           priority: 중요도·난이도·빈도 순으로 고르고 복습 → 새 단어 순 (예전 방식)
  *     includeBasic:     boolean             기초 단어(중학교~고1 수준)도 학습할지 (기본: false = 뺌)
  *     expectedSources:  0 | 1 | 2           학습할 예상 어휘의 최소 출처 수 (2: 2개 출처로 교차 확인된 단어만(기본), 1: 출제 확인 1개 이상, 0: 전체)
  *                                           예전 설정 expectedVerifiedOnly(false)는 0으로 옮긴다
@@ -101,6 +104,7 @@ var AppStorage = (function () {
     quizDirection: 'en2ko',
     quizType: 'choice',
     showMnemonic: false,
+    quizOrder: 'random',
     includeBasic: false,
     expectedSources: 2
   };
@@ -182,6 +186,7 @@ var AppStorage = (function () {
       quizDirection: ['en2ko', 'ko2en'].indexOf(s.quizDirection) !== -1 ? s.quizDirection : d.quizDirection,
       quizType: ['choice', 'self'].indexOf(s.quizType) !== -1 ? s.quizType : d.quizType,
       showMnemonic: typeof s.showMnemonic === 'boolean' ? s.showMnemonic : d.showMnemonic,
+      quizOrder: ['random', 'priority'].indexOf(s.quizOrder) !== -1 ? s.quizOrder : d.quizOrder,
       includeBasic: typeof s.includeBasic === 'boolean' ? s.includeBasic : d.includeBasic,
       expectedSources: [0, 1, 2].indexOf(s.expectedSources) !== -1 ? s.expectedSources : (s.expectedVerifiedOnly === false ? 0 : d.expectedSources)
     };

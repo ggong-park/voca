@@ -737,6 +737,7 @@
     f.querySelectorAll('input[name="quizDirection"]').forEach(function (i) { i.checked = i.value === s.quizDirection; });
     f.querySelectorAll('input[name="quizType"]').forEach(function (i) { i.checked = i.value === s.quizType; });
     f.showMnemonic.checked = s.showMnemonic;
+    f.querySelectorAll('input[name="quizOrder"]').forEach(function (i) { i.checked = i.value === s.quizOrder; });
     f.includeBasic.checked = s.includeBasic;
   }
 
@@ -778,6 +779,7 @@
       quizDirection: radio('quizDirection', current.quizDirection),
       quizType: radio('quizType', current.quizType),
       showMnemonic: f.showMnemonic.checked,
+      quizOrder: radio('quizOrder', current.quizOrder),
       includeBasic: f.includeBasic.checked,
       expectedSources: Number(f.expectedSources.value)
     });

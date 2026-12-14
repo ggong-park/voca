@@ -259,9 +259,12 @@ var Study = (function () {
     if (early.length) notes.push('오늘 복습할 단어가 부족해 복습일이 아직 안 된 단어 ' + early.length + '개를 앞당겼어요.');
 
     // 새 단어: 예상 어휘 몫 → 기출 범위 안 → 기출 범위 밖
-    var expected = take(getExpectedWords(settings, progress), targets.expected, 'expected');
-    var fresh = take(getNewWords(settings, progress, true), targets.new - expected.length, 'new');
-    var freshOut = take(getNewWords(settings, progress, false), targets.new - expected.length - fresh.length, 'new-out');
+    // 출제 순서가 무작위면 같은 범위 안에서 무작위로 고른다 (열 때마다 다른 단어). 복습 단어 선정은 그대로 우선순위 순.
+    var random = settings.quizOrder === 'random';
+    function order(list) { return random ? shuffle(list) : list; }
+    var expected = take(order(getExpectedWords(settings, progress)), targets.expected, 'expected');
+    var fresh = take(order(getNewWords(settings, progress, true)), targets.new - expected.length, 'new');
+    var freshOut = take(order(getNewWords(settings, progress, false)), targets.new - expected.length - fresh.length, 'new-out');
     if (freshOut.length) notes.push('설정 범위의 새 단어가 부족해 범위 밖 새 단어 ' + freshOut.length + '개를 보충했어요.');
 
     // 집중 단어: 복습 예정이면 한도와 관계없이 모두 포함, 표시는 'focus'
@@ -272,6 +275,7 @@ var Study = (function () {
     if (focusExtra.length) notes.push('자주 틀린 단어 ' + focusExtra.length + '개는 하루 복습 수와 관계없이 함께 넣었어요.');
 
     var items = review.concat(reviewOut, focusExtra, early, fresh, freshOut, expected);
+    if (random) items = shuffle(items); // 문제 순서도 섞기 (복습·새 단어가 섞여 나옴)
     var reviewCount = review.length + reviewOut.length + focusExtra.length + early.length;
     var newCount = expected.length + fresh.length + freshOut.length;
     if (items.length && targets.new > newCount) notes.push('남은 새 단어가 ' + newCount + '개뿐이에요.');

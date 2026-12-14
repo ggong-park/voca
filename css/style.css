@@ -447,3 +447,12 @@ select:disabled { color: var(--muted); background: var(--bg); }
 @media (hover: none) {
   .key-hint { display: none; }
 }
+
+/* 핵심 연상 한 줄: 암기 도움 맨 위 (자세한 연상은 details 안) */
+.aid-hook { margin: 0 0 10px; padding: 10px 12px; border-left: 4px solid #6b3fc4; border-radius: 8px; background: #f6f1ff; }
+.aid-hook h4 { margin: 0 0 4px; font-size: .85rem; color: #6b3fc4; }
+.aid-ai { font-size: .72rem; font-weight: 500; color: var(--muted); }
+.aid-hook-text { margin: 0; font-size: 1.08rem; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+.aids-more { margin: 0 0 10px; }
+.aids-more > summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; color: var(--primary); font-size: .9rem; }
+.aids-more[open] > summary { margin-bottom: 6px; }

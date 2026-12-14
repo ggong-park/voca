@@ -50,7 +50,7 @@
         <!-- 새로 시작할 때 -->
         <div id="home-plan" hidden>
           <p class="today-plan">
-            복습 <strong id="home-plan-review">0</strong>개 · 새 단어 <strong id="home-plan-new">0</strong>개
+            복습 <strong id="home-plan-review">0</strong>개 · 새 단어 <strong id="home-plan-new">0</strong>
             <span class="muted">(총 <span id="home-plan-total">0</span>개)</span>
           </p>
           <ul class="plan-notes muted small" id="home-plan-notes"></ul>
@@ -175,7 +175,7 @@
 
           <fieldset>
             <legend>기초 단어</legend>
-            <label class="check"><input type="checkbox" name="includeBasic" id="set-include-basic"> 기초 단어(중학교~고1 수준 <span id="basic-total"></span>)도 학습하기 (기본: 빼기)</label>
+            <label class="check"><input type="checkbox" name="includeBasic" id="set-include-basic"> <span>기초 단어(중학교~고1 수준 <span id="basic-total"></span>)도 학습하기 (기본: 빼기)</span></label>
             <p class="muted small">기출 단어 중 이미 아는 경우가 많은 쉬운 단어는 새 단어·복습·전체 연습에서 뺍니다. 기초 단어라도 자주 틀리면 계속 나오고, 오답 노트·북마크 연습에는 그대로 나와요. 단어마다 단어장이나 퀴즈 화면의 "너무 쉬워요 · 학습에서 빼기" / "학습에 다시 넣기" 버튼으로 바꿀 수 있어요.</p>
           </fieldset>
 
@@ -260,17 +260,19 @@
           <!-- 암기 도움: 기본 숨김, 버튼으로 표시 (renderMnemonic) -->
           <button type="button" class="btn aids-toggle" id="answer-aids-toggle" aria-expanded="false" aria-controls="answer-aids">💡 암기 도움 보기</button>
           <div class="aids" id="answer-aids" hidden></div>
-          <label class="note-label">
+          <!-- 메모: 퀴즈 중에는 버튼 뒤에 둔다 (메모가 있으면 처음부터 펼침) -->
+          <button type="button" class="btn btn-small" id="answer-note-toggle" aria-expanded="false" aria-controls="answer-note-box">📝 메모</button>
+          <label class="note-label" id="answer-note-box" hidden>
             <span class="field-label">내 메모 <span class="muted small" id="answer-note-status">(입력란을 벗어나면 자동 저장)</span></span>
             <textarea class="note-input" id="answer-note" rows="2" maxlength="2000"></textarea>
           </label>
         </div>
 
         <p class="rating-hint muted small" id="rating-hint">정답을 확인한 뒤 평가할 수 있어요.</p>
-        <div class="rating-row" role="group" aria-label="자기 평가">
-          <button type="button" class="btn rating rating-known" data-rating="known" disabled>알아요<span class="key-hint">1</span></button>
-          <button type="button" class="btn rating rating-confused" data-rating="confused" disabled>헷갈려요<span class="key-hint">2</span></button>
-          <button type="button" class="btn rating rating-unknown" data-rating="unknown" disabled>몰라요<span class="key-hint">3</span></button>
+        <div class="rating-row" id="rating-row" role="group" aria-label="자기 평가">
+          <button type="button" class="btn rating rating-known" data-rating="known" disabled><span class="rating-label">알아요</span><span class="key-hint">1</span></button>
+          <button type="button" class="btn rating rating-confused" data-rating="confused" disabled><span class="rating-label">헷갈려요</span><span class="key-hint">2</span></button>
+          <button type="button" class="btn rating rating-unknown" data-rating="unknown" disabled><span class="rating-label">몰라요</span><span class="key-hint">3</span></button>
         </div>
 
         <div class="btn-row quiz-bottom">

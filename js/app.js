@@ -228,7 +228,7 @@
    * 암기 도움 영역 그리기 (퀴즈·오답 노트·단어장 공용)
    * 구분: 어근 분석, 유의어·반의어, 장면 연상, 발음 연상, 말장난식 연상, 기출 문맥
    * 비어 있는 구분은 건너뛰고, 연상법이 하나도 없으면 안내 문구를 보여 준다.
-   * 핵심 연상(hook, 한 줄)이 있으면 맨 위에 크게 보여 주고, 어근·장면·발음·말장난 연상은 '자세히' 안에 접어 둔다.
+   * 핵심 연상(hook, 한 줄)이 있으면 맨 위에 크게 보여 주고, 그 아래에 어근·장면·발음·말장난 연상을 모두 펼쳐 보여 준다.
    */
   function renderMnemonic(w, container) {
     container.innerHTML = '';
@@ -246,7 +246,6 @@
       ['pun', '말장난식 연상', w.mnemonic]
     ];
     var shown = 0;
-    var target = container;
     if (w.hook) {
       var hook = el('div', 'aid-hook');
       var hh = el('h4', null, '핵심 연상 ');
@@ -261,19 +260,14 @@
         rel.appendChild(el('p', null, relation.join('\n')));
         container.appendChild(rel);
       }
-      sections = sections.filter(function (s) { return s[0] !== 'relation' && s[2]; });
-      if (sections.length) {
-        target = el('details', 'aids-more');
-        target.appendChild(el('summary', null, '자세한 연상 보기 (' + sections.map(function (s) { return s[1].replace(' 연상', '').replace(' 분석', ''); }).join('·') + ')'));
-        container.appendChild(target);
-      }
+      sections = sections.filter(function (s) { return s[0] !== 'relation'; });
     }
     sections.forEach(function (s) {
       if (!s[2]) return;
       var box = el('div', 'aid-section aid-' + s[0]);
       box.appendChild(el('h4', null, s[1]));
       box.appendChild(el('p', null, s[2]));
-      target.appendChild(box);
+      container.appendChild(box);
       shown += 1;
     });
     if (w.recallTip) {

@@ -23,6 +23,7 @@
  *   scene:          string    장면 연상
  *   soundAlike:     string    발음 연상
  *   recallTip:      string    연상 대신 회상 학습을 권하는 안내
+ *   hook:           string    핵심 연상 한 줄 (AI 작성, tools/hooks.txt) — 있으면 암기 도움 맨 위에 보여 줌
  *   ── 예상 어휘 전용 ──
  *   verified:       boolean   다른 공무원 영어 시험(공기출 공개 기출)에 실제로 나온 것을 확인했는지
  *   sourceCount:    0 | 1 | 2 출제를 확인한 출처 수 (2 = 공기출 + 킨즈 또는 국회 공식 자료에서 같은 시험 교차 확인)
@@ -171,6 +172,7 @@ var VocabData = (function () {
       scene: str(raw.scene),
       soundAlike: str(raw.soundAlike),
       recallTip: str(raw.recallTip),
+      hook: str(raw.hook),
       verified: raw.category !== 'expected' || raw.verified === true,
       sourceCount: raw.category !== 'expected' ? 2 : [0, 1, 2].indexOf(raw.sourceCount) !== -1 ? raw.sourceCount : (raw.verified === true ? 1 : 0),
       second: Array.isArray(raw.second) ? raw.second.filter(function (s) {

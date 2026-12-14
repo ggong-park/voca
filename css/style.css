@@ -3,11 +3,11 @@
   --bg: #f4f6fa;
   --card: #ffffff;
   --text: #1f2633;
-  --muted: #6b7484;
+  --muted: #5a6372; /* #f4f6fa·#eef1f6 배경에서도 4.5:1 이상 */
   --line: #e1e5ec;
   --primary: #2f5bd3;
   --primary-dark: #2448ad;
-  --ok: #1f8a4c;
+  --ok: #18733f;   /* --ok-bg 위 작은 글씨 4.5:1 이상 */
   --ok-bg: #e6f5ec;
   --ng: #c93a3a;
   --ng-bg: #fbeaea;
@@ -227,7 +227,7 @@ select:disabled { color: var(--muted); background: var(--bg); }
 
 /* 자기 평가 버튼 */
 .rating-hint { margin: 16px 0 8px; text-align: center; }
-.rating-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rating-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; } /* 보이는 버튼 수만큼 나눔 */
 .rating { min-height: 56px; font-size: 1.05rem; font-weight: 600; border-width: 2px; }
 .rating-known { color: var(--ok); border-color: #a9dcbd; }
 .rating-confused { color: #a0620b; border-color: #f0d29b; }
@@ -429,3 +429,21 @@ select:disabled { color: var(--muted); background: var(--bg); }
 .source-item { border-left: 3px solid #b9a3e8; padding-left: 10px; }
 .source-link { font-size: 0.9em; font-weight: 600; }
 .source-item .aid-example { margin: 4px 0 0; word-break: break-word; }
+
+/* ===== 휴대폰: 퀴즈 평가 버튼을 화면 아래에 고정 (답한 뒤 스크롤 없이 다음 단어로) ===== */
+@media (max-width: 600px) {
+  .rating-row {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin: 0 -16px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -6px 16px rgba(31, 38, 51, .08);
+  }
+}
+/* 터치 화면에서는 키보드 단축키 표시를 숨김 */
+@media (hover: none) {
+  .key-hint { display: none; }
+}

@@ -652,6 +652,8 @@ var Study = (function () {
     return {
       source: session.source,
       planned: session.items.length,
+      planCount: planCount(session),            // 처음 계획한 문제 수 (다시 확인 문제 제외)
+      retryCount: session.items.length - planCount(session),
       done: session.results.length,
       remaining: session.items.length - session.results.length,
       counts: c,
@@ -673,6 +675,33 @@ var Study = (function () {
 
   /** 세션 진행 중 평가 수 */
   function sessionCounts(session) { return summarize(session).counts; }
+
+  /** 처음 계획한 문제 수: 다시 확인(retry) 문제는 항상 목록 뒤에 붙으므로 그 앞까지 */
+  function planCount(session) {
+    return session.items.filter(function (i) { return i.type !== 'retry'; }).length;
+  }
+
+  /**
+   * 화면에 보여 줄 진행 상황 (전체 수가 늘어나 보이지 않도록 계획 수를 고정)
+   * @returns {{phase:'plan'|'retry', number:number, total:number, planDone:number, plan:number, retryLeft:number, percent:number}}
+   */
+  function progressInfo(session) {
+    var plan = planCount(session);
+    var done = session.results.length;
+    var retryTotal = session.items.length - plan;
+    var planDone = Math.min(done, plan);
+    var retryDone = Math.max(0, done - plan);
+    var inRetry = done >= plan && retryTotal > 0;
+    return {
+      phase: inRetry ? 'retry' : 'plan',
+      number: inRetry ? retryDone + 1 : Math.min(done + 1, plan),
+      total: inRetry ? retryTotal : plan,
+      planDone: planDone,
+      plan: plan,
+      retryLeft: retryTotal - retryDone,
+      percent: plan ? Math.round(planDone / plan * 100) : 0
+    };
+  }
 
   // ---------- 단어 상태 직접 변경 ----------
   function updateEntry(id, fn) {
@@ -848,6 +877,8 @@ var Study = (function () {
     finishQuiz: finishQuiz,
     summarize: summarize,
     sessionCounts: sessionCounts,
+    planCount: planCount,
+    progressInfo: progressInfo,
     calculateNextReviewDate: calculateNextReviewDate,
     isFocusWord: isFocusWord,
     updateLearningStatus: updateLearningStatus,

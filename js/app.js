@@ -493,13 +493,14 @@
       $('home-plan').hidden = true;
       fillEmptyBox('home', null);
       if (active) {
-        var done = active.results.length, total = active.items.length;
-        $('home-resume-progress').textContent = LABEL.source[active.source] + ' ' + done + ' / ' + total + ' 완료';
-        $('home-resume-bar').style.width = (done / total * 100) + '%';
+        var rp = Study.progressInfo(active);
+        $('home-resume-progress').textContent = LABEL.source[active.source] + ' ' + rp.planDone + ' / ' + rp.plan + ' 완료' +
+          (rp.retryLeft ? ' · 다시 확인 ' + rp.retryLeft + '개 남음' : '');
+        $('home-resume-bar').style.width = rp.percent + '%';
       } else if (plan.items.length) {
         $('home-plan').hidden = false;
         $('home-plan-review').textContent = plan.counts.review;
-        $('home-plan-new').textContent = plan.counts.new + (plan.counts.expected ? ' (예상 어휘 ' + plan.counts.expected + ' 포함)' : '');
+        $('home-plan-new').textContent = plan.counts.new + '개' + (plan.counts.expected ? ' (예상 어휘 ' + plan.counts.expected + '개 포함)' : '');
         $('home-plan-total').textContent = plan.items.length;
         var notes = $('home-plan-notes');
         notes.innerHTML = '';
@@ -549,15 +550,15 @@
       if (!q) { finishStudy(); return; }
       var w = q.word;
       var en2ko = s.direction === 'en2ko';
-      var done = s.results.length;
-      var counts = Study.sessionCounts(s);
-
-      $('quiz-number').textContent = q.number;
-      $('quiz-total').textContent = q.total;
-      $('quiz-tally').textContent = '알아요 ' + counts.known + ' · 헷갈려요 ' + counts.confused + ' · 몰라요 ' + counts.unknown;
-      var pct = Math.round(done / q.total * 100);
-      $('quiz-progress-bar').style.width = pct + '%';
-      $('quiz-progress').setAttribute('aria-valuenow', pct);
+      // 진행 상황: 처음 계획한 수를 고정하고, 틀린 단어 다시 확인은 따로 센다 (평가 개수는 결과 화면에서)
+      var pi = Study.progressInfo(s);
+      $('quiz-number').textContent = (pi.phase === 'retry' ? '다시 확인 ' : '') + pi.number;
+      $('quiz-total').textContent = pi.total;
+      $('quiz-tally').textContent = pi.phase === 'retry'
+        ? '계획한 ' + pi.plan + '문제 완료'
+        : (pi.retryLeft ? '다시 확인할 단어 ' + pi.retryLeft + '개' : '');
+      $('quiz-progress-bar').style.width = pi.percent + '%';
+      $('quiz-progress').setAttribute('aria-valuenow', pi.percent);
 
       var tag = $('quiz-tag');
       tag.textContent = Study.ITEM_LABELS[q.item.type];
@@ -582,7 +583,7 @@
     result: function () {
       var r = Study.summarize(Study.getFinishedSession());
       $('result-title').textContent = r.remaining > 0 ? '학습을 중간에 종료했어요' : '학습 완료!';
-      var desc = LABEL.source[r.source] + ' · 계획 ' + r.planned + '개 중 ' + r.done + '개 평가';
+      var desc = LABEL.source[r.source] + ' · 계획 ' + r.planCount + '개' + (r.retryCount ? ' + 다시 확인 ' + r.retryCount + '개' : '') + ' 중 ' + r.done + '개 평가';
       if (r.remaining > 0 && r.source === 'today') desc += ' · 남은 ' + r.remaining + '개는 다음 "오늘의 학습"에서 다시 선정됩니다.';
       $('result-desc').textContent = desc;
       $('result-done').textContent = r.done;
@@ -728,9 +729,9 @@
     f.dailyExpectedWords.value = s.dailyExpectedWords;
     $('expected-total').textContent = '(' + VocabData.expectedCount + '개)';
     f.expectedSources.value = String(s.expectedSources);
-    $('expected-src-2').textContent = '2개 출처로 출제 확인된 단어만 (' + VocabData.expectedTwoSourceCount + '개, 추천)';
-    $('expected-src-1').textContent = '출처 1개 이상으로 출제 확인된 단어 (' + VocabData.expectedVerifiedCount + '개)';
-    $('expected-src-0').textContent = '전체 — 출제 미확인 포함 (' + VocabData.expectedCount + '개)';
+    $('expected-src-2').textContent = '출처 2개 확인 (' + VocabData.expectedTwoSourceCount + '개 · 추천)';
+    $('expected-src-1').textContent = '출처 1개 이상 (' + VocabData.expectedVerifiedCount + '개)';
+    $('expected-src-0').textContent = '전체 · 미확인 포함 (' + VocabData.expectedCount + '개)';
     $('basic-total').textContent = WORDS.filter(function (w) { return w.level === 'basic'; }).length + '개';
     f.querySelectorAll('input[name="grade"]').forEach(function (i) { i.checked = s.grades.indexOf(i.value) !== -1; });
     f.querySelectorAll('input[name="difficulty"]').forEach(function (i) { i.checked = s.difficulties.indexOf(i.value) !== -1; });
@@ -928,16 +929,27 @@
     fb.className = 'choice-feedback ' + (correct ? 'ok' : 'ng');
     fb.textContent = correct === null ? '' : correct ? '✓ 정답입니다!' : '✗ 오답입니다. "✓ 정답" 표시된 보기를 확인하세요.';
 
+    var touch = isTouch();
     var hint;
-    if (!revealed) hint = isChoice ? '보기를 고르면 정답과 평가 버튼이 나타나요. (키보드 1~5)' : '정답을 확인한 뒤 평가할 수 있어요. (Space 또는 Enter)';
+    if (!revealed) hint = isChoice ? '보기를 고르면 정답이 나타나요.' + (touch ? '' : ' (키보드 1~5)') : '정답을 확인한 뒤 평가할 수 있어요.' + (touch ? '' : ' (Space 또는 Enter)');
     else if (correct === true) hint = '확실히 알았다면 "알아요", 찍었거나 헷갈렸다면 "헷갈려요"를 누르세요.';
-    else if (correct === false) hint = '정답을 확인하고 "몰라요"를 눌러 다음 문제로 넘어가세요.';
-    else hint = '얼마나 알고 있었나요? 평가하면 바로 저장되고 다음 문제로 넘어갑니다. (키보드 1·2·3)';
+    else if (correct === false) hint = '정답을 확인했으면 다음 문제로 넘어가세요. "몰라요"로 기록돼 곧 다시 나와요.';
+    else hint = '얼마나 알고 있었나요? 평가하면 바로 저장되고 다음 문제로 넘어갑니다.' + (touch ? '' : ' (키보드 1·2·3)');
     $('rating-hint').textContent = hint;
 
+    // 평가 버튼: 답하기 전에는 줄 전체를 숨기고, 쓸 수 없는 평가는 숨긴다
+    $('rating-row').hidden = !revealed;
+    $('quiz-level').hidden = !revealed; // "학습에서 빼기"는 답을 본 뒤에만 (실수로 누르는 것 방지)
+    var onlyNext = isChoice && correct === false && allowed.length === 1 && allowed[0] === 'unknown';
     document.querySelectorAll('.rating').forEach(function (b) {
-      b.disabled = allowed.indexOf(b.dataset.rating) === -1;
+      var ok = allowed.indexOf(b.dataset.rating) !== -1;
+      b.disabled = !ok;
+      b.hidden = revealed && !ok;
       b.classList.toggle('suggested', isChoice && allowed[0] === b.dataset.rating);
+      if (b.dataset.rating === 'unknown') {
+        b.querySelector('.rating-label').textContent = onlyNext ? '다음 문제 →' : '몰라요';
+        b.setAttribute('aria-label', onlyNext ? '다음 문제 (몰라요로 기록)' : '몰라요');
+      }
     });
     if (!revealed) return;
 
@@ -953,8 +965,23 @@
       ['출제 시험', formatExams(w.exams)]
     ]);
     renderAidsToggle($('answer-aids-toggle'), $('answer-aids'), w, state.aidsOpen);
-    $('answer-note').value = Study.entryOf(AppStorage.loadProgress(), w.id).note;
+    var note = Study.entryOf(AppStorage.loadProgress(), w.id).note;
+    $('answer-note').value = note;
     $('answer-note-status').textContent = '(입력란을 벗어나면 자동 저장)';
+    setNoteOpen(!!note);
+  }
+
+  /** 퀴즈 메모 펼침 상태 */
+  function setNoteOpen(open) {
+    $('answer-note-box').hidden = !open;
+    var t = $('answer-note-toggle');
+    t.setAttribute('aria-expanded', open ? 'true' : 'false');
+    t.textContent = open ? '📝 메모 접기' : '📝 메모';
+  }
+
+  /** 터치 화면(휴대폰)인지: 키보드 안내를 뺄 때 쓴다 */
+  function isTouch() {
+    return !!(window.matchMedia && window.matchMedia('(hover: none)').matches);
   }
 
   /** 정답 확인 (자기 채점) */
@@ -1127,12 +1154,17 @@
       var next = Study.setWordLevel(w.id, Study.levelOf(w, Study.entryOf(AppStorage.loadProgress(), w.id)) === 'basic' ? 'exam' : 'basic');
       paintLevel($('quiz-level'), next);
       showAlert(next === 'basic'
-        ? '"' + w.word + '"은(는) 다음부터 학습에 나오지 않아요. 지금 문제는 그대로 풀어 주세요.'
+        ? '"' + w.word + '"은(는) 다음부터 학습에 나오지 않아요. 잘못 눌렀다면 같은 자리의 "↩ 학습에 다시 넣기"를 누르세요.'
         : '"' + w.word + '"을(를) 학습에 다시 넣었어요.', 'info');
     });
     $('answer-aids-toggle').addEventListener('click', function () {
       state.aidsOpen = !state.aidsOpen;
       renderAidsToggle($('answer-aids-toggle'), $('answer-aids'), Study.currentQuestion(state.session).word, state.aidsOpen);
+    });
+    $('answer-note-toggle').addEventListener('click', function () {
+      var open = $('answer-note-box').hidden;
+      setNoteOpen(open);
+      if (open) focusSoon('answer-note');
     });
     $('answer-note').addEventListener('change', function () {
       Study.saveWordNote(Study.currentQuestion(state.session).item.id, $('answer-note').value);

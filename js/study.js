@@ -126,6 +126,15 @@ var Study = (function () {
     var gradeOk = word.category === 'expected' || settings.grades.indexOf(word.grade) !== -1;
     return gradeOk && settings.difficulties.indexOf(word.difficulty) !== -1;
   }
+  /**
+   * '설정 범위 전체 연습'에 넣을 단어인지: 등급·난이도·기초 단어 설정 + 예상 어휘 설정(오늘의 학습과 같은 기준)
+   * 예상 어휘는 출처 수(expectedSources) 이상이어야 하고, 하루 예상 어휘 수가 0이면(사용 안 함) 넣지 않는다.
+   */
+  function inPracticeRange(w, e, settings) {
+    if (!matchesSettings(w, settings) || isSkipped(w, e, settings)) return false;
+    if (w.category !== 'expected') return true;
+    return settings.dailyExpectedWords > 0 && w.sourceCount >= settings.expectedSources;
+  }
   /** 오늘 이미 평가한 단어인지 */
   function studiedToday(e) {
     return e.lastStudied !== '' && dateKey(new Date(e.lastStudied)) === dateKey();
@@ -356,7 +365,7 @@ var Study = (function () {
   var EMPTY_PRACTICE = {
     wrong: { title: '오답 노트가 비어 있어요.', detail: '몰라요·헷갈려요로 평가한 단어가 여기에 모입니다.', fix: '오늘의 학습을 먼저 진행해 보세요.' },
     bookmarked: { title: '북마크한 단어가 없어요.', detail: '학습 중 ☆ 버튼으로 단어를 북마크할 수 있어요.', fix: '오늘의 학습에서 기억하고 싶은 단어를 북마크하세요.' },
-    all: { title: '설정 범위에 해당하는 단어가 없어요.', detail: '선택한 등급·난이도 조합에 맞는 단어가 없습니다.', fix: '학습 설정에서 등급이나 난이도를 더 선택하세요.' }
+    all: { title: '설정 범위에 해당하는 단어가 없어요.', detail: '선택한 등급·난이도·예상 어휘 설정에 맞는 단어가 없습니다.', fix: '학습 설정에서 등급이나 난이도를 더 선택하세요.' }
   };
 
   /**
@@ -380,7 +389,7 @@ var Study = (function () {
         var e = entryOf(progress, w.id);
         if (source === 'wrong') return isInWrongNote(e);
         if (source === 'bookmarked') return e.bookmarked;
-        return matchesSettings(w, settings) && !isSkipped(w, e, settings);
+        return inPracticeRange(w, e, settings);
       });
       if (!pool.length) return { session: null, empty: EMPTY_PRACTICE[source] || EMPTY_PRACTICE.all, notes: [] };
       var count = (options && options.count) || pool.length;
@@ -843,7 +852,7 @@ var Study = (function () {
       var e = entryOf(progress, w.id);
       if (isInWrongNote(e)) r.wrong += 1;
       if (e.bookmarked) r.bookmarked += 1;
-      if (matchesSettings(w, settings) && !isSkipped(w, e, settings)) r.all += 1;
+      if (inPracticeRange(w, e, settings)) r.all += 1;
     });
     return r;
   }
